@@ -1,0 +1,26 @@
+---
+title: 用 Bun、Astro 和 Tailwind CSS 4 架這個網站
+description: 這個網站用的技術棧，以及部署到 Cloudflare Pages 時要注意的設定。
+pubDate: 2026-11-30
+---
+
+這個網站是純靜態頁面，部署在 Cloudflare Pages。
+
+## 技術棧
+
+| 用途 | 選擇 |
+| --- | --- |
+| 套件管理 | Bun |
+| 框架 | Astro 7 |
+| 樣式 | Tailwind CSS 4 |
+| 文章 | Markdown 和 MDX |
+
+## Cloudflare Pages 的建置設定
+
+Pages 看到 `bun.lock` 時，可能仍然用 npm 安裝依賴，再用 Bun 執行建置，兩邊的依賴版本就會不一致。所以要關掉自動安裝，改成自己用 Bun 安裝：
+
+```bash
+bun install --frozen-lockfile && bun run build
+```
+
+再加上環境變數 `SKIP_DEPENDENCY_INSTALL=true`。

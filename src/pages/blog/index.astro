@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib/posts';
+
+const posts = await getPosts();
+---
+
+<Base title="文章" description="所有文章">
+  <h1 class="mb-8 text-3xl font-bold">文章</h1>
+  <PostList posts={posts} />
+</Base>

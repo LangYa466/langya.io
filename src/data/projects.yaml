@@ -1,0 +1,3 @@
+- id: about-website
+  name: 個人網站
+  description: 就是這個網站。用 Astro 7、Tailwind CSS 4 和 MDX 做的靜態網站，部署在 Cloudflare Pages。

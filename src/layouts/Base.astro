@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+import { SITE_NAME } from '../consts';
+
+interface Props {
+  title?: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const pageTitle = title ? `${title}｜${SITE_NAME}` : SITE_NAME;
+const inBlog = Astro.url.pathname.startsWith('/blog');
+---
+
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{pageTitle}</title>
+  </head>
+  <body class="bg-paper font-sans text-ink antialiased">
+    <div class="mx-auto max-w-[40rem] px-5 py-12 sm:py-20">
+      <header class="mb-14 flex items-baseline justify-between gap-4">
+        <a href="/" class="font-semibold text-ink no-underline">{SITE_NAME}</a>
+        <nav aria-label="主選單">
+          <a href="/blog/" class:list={[inBlog ? 'text-ink' : 'text-muted']} aria-current={inBlog ? 'page' : undefined}>文章</a>
+        </nav>
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer class="mt-20 border-t border-rule pt-6 text-sm text-muted">
+        © {new Date().getFullYear()} {SITE_NAME}
+      </footer>
+    </div>
+  </body>
+</html>
