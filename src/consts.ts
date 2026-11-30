@@ -8,3 +8,10 @@ export const CONTACT_LINKS = [
   { label: 'Email', text: 'langya466@gmail.com', href: 'mailto:langya466@gmail.com' },
   { label: 'AS213876', text: 'bgp.tools', href: 'https://bgp.tools/as/213876#connectivity' },
 ] as const;
+
+export const PROJECTS = [
+  {
+    name: '個人網站',
+    description: '就是這個網站。用 Astro 7 和 Tailwind CSS 4 做的靜態網站，部署在 Cloudflare Pages。',
+  },
+] as const;

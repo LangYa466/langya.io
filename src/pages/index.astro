@@ -1,53 +1,67 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import PostList from '../components/PostList.astro';
-import { CONTACT_LINKS, SITE_NAME, TAGLINE } from '../consts';
-import { getPosts } from '../lib/posts';
+import { CONTACT_LINKS, PROJECTS, SITE_NAME, TAGLINE } from '../consts';
 
-const RECENT_POST_COUNT = 5;
-
-const posts = await getPosts();
-const projects = await getCollection('projects');
+const letters = [...SITE_NAME];
 ---
 
 <Base description={TAGLINE}>
-  <section class="mb-16">
-    <h1 class="text-[2.5rem] leading-tight font-bold tracking-tight">{SITE_NAME}</h1>
-    <p class="mt-3 text-lg text-muted">{TAGLINE}</p>
-  </section>
+  <main class="stage" data-stage>
+    <header class="intro">
+      <h1 class="sr-only">{SITE_NAME}</h1>
+      <p class="tagline">{TAGLINE}</p>
+      <p class="hint live-only">按住按鍵可以拖曳，也可以拋出去。</p>
+    </header>
 
-  <section class="mb-14" aria-labelledby="posts">
-    <h2 id="posts" class="mb-5 text-xl font-semibold">文章</h2>
-    <PostList posts={posts.slice(0, RECENT_POST_COUNT)} />
-    {posts.length > RECENT_POST_COUNT && <p class="mt-5"><a href="/blog/">所有文章</a></p>}
-  </section>
+    <button type="button" class="key key--mod reset live-only" data-reset>
+      <span class="face"><span class="legend">重新掉落</span></span>
+    </button>
 
-  <section class="mb-14" aria-labelledby="projects">
-    <h2 id="projects" class="mb-5 text-xl font-semibold">專案</h2>
-    <ul class="space-y-5">
+    <div class="pile">
+      <div class="pile-row" aria-hidden="true">
+        {
+          letters.map((letter, i) => (
+            <span class:list={['key key--glyph', i === 0 && 'key--accent']} data-body>
+              <span class="face"><span class="legend">{letter}</span></span>
+            </span>
+          ))
+        }
+      </div>
+
+      <ul class="pile-row" aria-label="聯絡方式">
+        {
+          CONTACT_LINKS.map((link) => (
+            <li class="contents">
+              <a class="key key--mod" href={link.href} draggable="false" data-body>
+                <span class="face">
+                  <span class="legend">{link.label}</span>
+                  <span class="sub">{link.text}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
       {
-        projects.map(({ data }) => (
-          <li>
-            {data.url ? <a href={data.url} class="font-medium">{data.name}</a> : <span class="font-medium">{data.name}</span>}
-            <p class="mt-1 text-muted">{data.description}</p>
-          </li>
+        PROJECTS.map((project) => (
+          <section class="key key--slab" data-body aria-label={`專案：${project.name}`}>
+            <span class="face">
+              <span class="legend">{project.name}</span>
+              <span class="sub">{project.description}</span>
+            </span>
+          </section>
         ))
       }
-    </ul>
-  </section>
-
-  <section aria-labelledby="contact">
-    <h2 id="contact" class="mb-5 text-xl font-semibold">聯絡</h2>
-    <dl class="grid grid-cols-[8rem_1fr] gap-y-2">
-      {
-        CONTACT_LINKS.map((link) => (
-          <>
-            <dt class="text-muted">{link.label}</dt>
-            <dd><a href={link.href}>{link.text}</a></dd>
-          </>
-        ))
-      }
-    </dl>
-  </section>
+    </div>
+  </main>
 </Base>
+
+<script>
+  import { startDesk } from '../scripts/desk';
+
+  const stage = document.querySelector<HTMLElement>('[data-stage]');
+  if (stage && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    void startDesk(stage);
+  }
+</script>

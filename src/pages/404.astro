@@ -3,6 +3,13 @@ import Base from '../layouts/Base.astro';
 ---
 
 <Base title="找不到頁面" description="找不到這個頁面">
-  <h1 class="mb-4 text-3xl font-bold">找不到這個頁面</h1>
-  <p>網址可能打錯了，或文章已經移除。<a href="/">回到首頁</a></p>
+  <main class="stage">
+    <div class="intro">
+      <h1 class="tagline">找不到這個頁面</h1>
+      <p class="hint">網址可能打錯了。</p>
+      <a class="key key--mod mt-6" href="/">
+        <span class="face"><span class="legend">回到首頁</span></span>
+      </a>
+    </div>
+  </main>
 </Base>
