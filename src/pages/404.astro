@@ -1,15 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
+import { COPY, LOCALES } from '../i18n';
+
+// A static 404 cannot know the visitor's language, so it speaks all three.
 ---
 
-<Base title="找不到頁面" description="找不到這個頁面">
-  <main class="stage">
-    <div class="intro">
-      <h1 class="tagline">找不到這個頁面</h1>
-      <p class="hint">網址可能打錯了。</p>
-      <a class="key key--mod mt-6" href="/">
-        <span class="face"><span class="legend">回到首頁</span></span>
-      </a>
+<Base title="404" description={COPY['zh-tw'].notFound.title} lang={COPY['zh-tw'].lang}>
+  <main class="spread">
+    <header class="masthead">
+      <span>langya.io</span>
+    </header>
+    <div class="lost">
+      {
+        LOCALES.map((locale) => (
+          <p lang={COPY[locale].lang}>
+            <span class="lost-title">{COPY[locale].notFound.title}</span>
+            <a href={COPY[locale].path}>{COPY[locale].notFound.back}</a>
+          </p>
+        ))
+      }
     </div>
   </main>
 </Base>

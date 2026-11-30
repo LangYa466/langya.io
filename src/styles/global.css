@@ -1,261 +1,355 @@
 @import "tailwindcss";
-@import "@fontsource/barlow/500.css";
-@import "@fontsource/barlow/700.css";
+@import "@fontsource-variable/anybody/wdth.css";
+@import "@fontsource/noto-serif-tc/400.css";
+@import "@fontsource/noto-serif-tc/900.css";
+@import "@fontsource/noto-serif-sc/400.css";
+@import "@fontsource/noto-serif-sc/900.css";
 
 @theme {
-  --font-sans: "Barlow", "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
-  --color-ink: #1e2430;
-  --color-muted: #4d5665;
+  --font-display: "Anybody Variable", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --color-night: #000;
+  --color-chalk: #fff;
+  --color-ash: #8a8a8a;
+  --color-soot: #2a2a2a;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 :root {
-  --desk: #bfc6cf;
-  --desk-dot: #a9b1bc;
-  --alpha: #eef0f3;
-  --alpha-edge: #c3c9d1;
-  --alpha-legend: #1e2430;
-  --mod: #3d4654;
-  --mod-edge: #272e39;
-  --mod-legend: #eef0f3;
-  --accent: #e9b322;
-  --accent-edge: #b8890f;
-  --accent-legend: #1e2430;
-  --focus: #1f5fbf;
+  --cjk-serif: "Noto Serif TC";
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-ink: #e8ebef;
-    --color-muted: #a3abb7;
-    --desk: #1d2127;
-    --desk-dot: #2c323b;
-    --alpha: #3a414c;
-    --alpha-edge: #262b33;
-    --alpha-legend: #e8ebef;
-    --mod: #5a6472;
-    --mod-edge: #3c434e;
-    --mod-legend: #f3f5f7;
-    --accent-edge: #a87d0c;
-    --focus: #8ab4f8;
-  }
+/* Simplified Chinese needs its own glyph shapes. */
+:lang(zh-Hans) {
+  --cjk-serif: "Noto Serif SC";
 }
 
 @layer base {
   html {
-    color-scheme: light dark;
+    color-scheme: dark;
   }
 
-  body.desk {
+  body.page {
     min-height: 100dvh;
-    background-color: var(--desk);
-    background-image: radial-gradient(var(--desk-dot) 1.2px, transparent 1.6px);
-    background-size: 24px 24px;
+    background-color: var(--color-night);
+    /* A visible 12-column grid, like a layout sheet left on the page. */
+    background-image: linear-gradient(to right, rgb(255 255 255 / 0.1) 1px, transparent 1px);
+    background-size: calc(100% / 12) 100%;
+    color: var(--color-chalk);
+    font-family: "Times New Roman", Times, var(--cjk-serif), serif;
   }
 
   :focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 3px;
+    /* Mid gray reads on both the black page and the white blocks. */
+    outline: 4px solid var(--color-ash);
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    background: var(--color-chalk);
+    color: var(--color-night);
   }
 }
 
 @layer components {
-  .stage {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 3rem;
+  .spread {
+    --pad: clamp(1rem, 3vw, 2.5rem);
+    --mast: 2.75rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "mast" "name" "tagline" "contacts" "project" "hint";
+    align-content: start;
+    gap: clamp(1.25rem, 3.5vh, 2.25rem);
     min-height: 100dvh;
-    padding: clamp(1.25rem, 4vw, 3rem);
+    padding: 0 var(--pad) var(--pad);
   }
 
-  .stage.is-live {
-    height: 100dvh;
-    overflow: hidden;
+  @media (min-width: 64rem) {
+    .spread {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto auto auto 1fr;
+      grid-template-areas:
+        "mast mast"
+        "name tagline"
+        "contacts tagline"
+        "project tagline"
+        "hint tagline";
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
   }
 
-  .stage:not(.is-live) .live-only {
-    display: none;
+  .masthead {
+    grid-area: mast;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--mast);
+    margin: 0 calc(var(--pad) * -1);
+    padding: 0 var(--pad);
+    background: var(--color-chalk);
+    color: var(--color-night);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 800;
+    font-stretch: 150%;
+    letter-spacing: -0.01em;
   }
 
-  .intro {
-    position: relative;
-    max-width: 34rem;
+  .switch {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .switch a {
+    padding: 0.1rem 0.45rem;
+    border: 2px solid transparent;
+    color: inherit;
+    font-stretch: 100%;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .switch a:hover {
+      border-color: var(--color-night);
+    }
+  }
+
+  .switch a[aria-current="page"] {
+    background: var(--color-night);
+    color: var(--color-chalk);
+  }
+
+  .name {
+    grid-area: name;
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   .tagline {
-    font-size: clamp(1.375rem, 2.8vw, 2rem);
-    font-weight: 700;
-    line-height: 1.35;
+    grid-area: tagline;
+    font-family: var(--cjk-serif), serif;
+    font-size: clamp(2rem, 9vw, 3rem);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+  }
+
+  .tagline:lang(en) {
+    font-family: var(--font-display);
+    font-stretch: 50%;
+    line-height: 0.95;
     letter-spacing: -0.01em;
-    text-wrap: balance;
+  }
+
+  @media (min-width: 64rem) {
+    .tagline:not(:lang(en)) {
+      height: calc(100dvh - var(--mast) - var(--pad) * 2);
+      padding-top: var(--pad);
+      writing-mode: vertical-rl;
+      font-size: clamp(2.5rem, 9vh, 6rem);
+      line-height: 1.05;
+    }
+
+    .tagline:lang(en) {
+      width: min(26rem, 32vw);
+      padding-top: var(--pad);
+      font-size: clamp(3rem, 6vw, 5.5rem);
+    }
+  }
+
+  .contacts {
+    grid-area: contacts;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .project {
+    grid-area: project;
+    justify-self: start;
   }
 
   .hint {
-    margin-top: 0.75rem;
-    font-size: 0.9375rem;
-    color: var(--color-muted);
+    grid-area: hint;
+    align-self: end;
+    color: var(--color-ash);
+    font-size: 1.125rem;
+    font-style: italic;
   }
 
-  .reset {
-    position: absolute;
-    top: clamp(1.25rem, 4vw, 3rem);
-    right: clamp(1.25rem, 4vw, 3rem);
-    z-index: 100000;
+  .spread:not(.is-live) .hint {
+    visibility: hidden;
   }
 
-  .pile {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .pile-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.625rem;
-  }
-
-  .key {
-    --cap: var(--alpha);
-    --edge: var(--alpha-edge);
-    --legend: var(--alpha-legend);
-    --r: 0.75rem;
-    --depth: 6px;
+  .block {
+    --shadow: 6px;
+    --bg: var(--color-night);
+    --fg: var(--color-chalk);
+    --cast: var(--color-chalk);
+    position: relative;
     display: inline-flex;
-    flex-direction: column;
-    padding: 0 0 var(--depth);
-    border: 0;
-    border-radius: var(--r);
-    background: none;
-    color: var(--legend);
-    font: inherit;
+    padding: 0 var(--shadow) var(--shadow) 0;
+    color: var(--fg);
     text-align: left;
     text-decoration: none;
-    cursor: pointer;
+    transform: rotate(var(--tilt, 0deg));
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .key .face {
+  .block .face {
     display: flex;
     flex: 1;
     flex-direction: column;
-    border-radius: var(--r);
-    background: var(--cap);
-    box-shadow:
-      0 var(--depth) 0 var(--edge),
-      inset 0 1px 0 rgb(255 255 255 / 0.28);
+    border: 3px solid var(--color-chalk);
+    background: var(--bg);
+    box-shadow: var(--shadow) var(--shadow) 0 var(--cast);
     transition:
-      transform 120ms var(--ease-out),
-      box-shadow 120ms var(--ease-out);
+      transform 80ms var(--ease-out),
+      box-shadow 80ms var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .key:hover .face {
-      transform: translateY(-1px);
-      box-shadow:
-        0 calc(var(--depth) + 1px) 0 var(--edge),
-        inset 0 1px 0 rgb(255 255 255 / 0.28);
+    .block--link:hover {
+      --bg: var(--color-chalk);
+      --fg: var(--color-night);
+      --handle: var(--color-night);
+      --cast: var(--color-ash);
     }
   }
 
-  .key:active .face,
-  .key[data-held] .face {
-    transform: translateY(3px);
-    box-shadow:
-      0 calc(var(--depth) - 3px) 0 var(--edge),
-      inset 0 1px 0 rgb(255 255 255 / 0.28);
+  .block:active .face,
+  .block[data-held] .face {
+    transform: translate(3px, 3px);
+    box-shadow: calc(var(--shadow) - 3px) calc(var(--shadow) - 3px) 0 var(--cast);
   }
 
-  .is-live .key[data-body] {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 1;
+  .is-live [data-piece] {
     cursor: grab;
     will-change: transform;
   }
 
-  .is-live .key[data-held] {
+  .is-live [data-held] {
+    z-index: 10;
     cursor: grabbing;
   }
 
-  .key--glyph {
-    /* Six name keys plus gaps fit a 360px-wide phone. */
-    --glyph: clamp(3rem, 13vw, 8.5rem);
-    --r: calc(var(--glyph) * 0.16);
-    width: var(--glyph);
-    height: calc(var(--glyph) + var(--depth));
-    cursor: default;
-  }
-
-  .key--glyph .legend {
-    padding: calc(var(--glyph) * 0.12) calc(var(--glyph) * 0.16);
-    font-size: calc(var(--glyph) * 0.46);
+  .block--glyph {
+    --g: clamp(3rem, 16cqi, 10rem);
+    width: calc(var(--g) * 0.78 + var(--shadow));
+    height: calc(var(--g) + var(--shadow));
+    font-family: var(--font-display);
+    font-size: calc(var(--g) * 0.95);
     font-weight: 700;
+    font-stretch: 50%;
     line-height: 1;
-    letter-spacing: -0.02em;
   }
 
-  .key--accent {
-    --cap: var(--accent);
-    --edge: var(--accent-edge);
-    --legend: var(--accent-legend);
+  .block--glyph .face {
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
   }
 
-  .key--mod {
-    --cap: var(--mod);
-    --edge: var(--mod-edge);
-    --legend: var(--mod-legend);
+  .tone-0 {
+    --bg: var(--color-chalk);
+    --fg: var(--color-night);
+    --cast: var(--color-ash);
   }
 
-  .key--mod .face {
-    gap: 0.15rem;
-    min-width: 8.5rem;
-    padding: 0.7rem 1rem 0.8rem;
+  .tone-1 {
+    --bg: var(--color-ash);
+    --fg: var(--color-night);
+    --cast: var(--color-chalk);
   }
 
-  .key--mod .legend,
-  .key--slab .legend {
-    font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.2;
+  .tone-3 {
+    --bg: var(--color-soot);
   }
 
-  .key--mod .sub {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1.3;
-    opacity: 0.78;
+  .block--link .face {
+    gap: 0.1rem;
+    min-width: 9rem;
+    padding: 0.6rem 0.85rem 0.7rem;
   }
 
-  .key--slab {
-    cursor: default;
+  .block--link .label {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-stretch: 130%;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
   }
 
-  .key--slab .face {
-    gap: 0.35rem;
-    width: min(21rem, 78vw);
-    padding: 0.9rem 1.1rem 1rem;
+  .block--link .handle {
+    color: var(--handle, var(--color-ash));
+    font-size: 1rem;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
 
-  .key--slab .sub {
-    font-size: 0.875rem;
-    line-height: 1.6;
-    color: color-mix(in oklab, var(--legend) 78%, transparent);
+  .block--project {
+    --bg: var(--color-chalk);
+    --fg: var(--color-night);
+    --cast: var(--color-ash);
   }
 
-  .reset .face {
-    min-width: 0;
-    padding: 0.45rem 0.8rem 0.55rem;
+  .block--project .face {
+    gap: 0.4rem;
+    width: min(24rem, 80vw);
+    padding: 0.8rem 1rem 1rem;
   }
 
-  .reset .legend {
-    font-size: 0.875rem;
+  .block--project .label {
+    font-family: var(--cjk-serif), serif;
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .block--project .label:lang(en) {
+    font-family: var(--font-display);
+    font-stretch: 75%;
+  }
+
+  .block--project .desc {
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .lost {
+    grid-area: name;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .lost p {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-family: "Times New Roman", Times, var(--cjk-serif), serif;
+  }
+
+  .lost-title {
+    font-family: var(--cjk-serif), serif;
+    font-size: clamp(2.25rem, 8vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+  }
+
+  .lost-title:lang(en) {
+    font-family: var(--font-display);
+    font-stretch: 50%;
+  }
+
+  .lost a {
+    color: var(--color-chalk);
+    font-size: 1.25rem;
+    font-style: italic;
   }
 }

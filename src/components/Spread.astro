@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import { CONTACT_LINKS, SITE_NAME } from '../consts';
+import { COPY, LOCALES, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = COPY[locale];
+const letters = [...SITE_NAME];
+const TONE_COUNT = 4;
+// Fixed, small tilts: raw and hand-placed, but every block stays readable.
+const LETTER_TILTS = [-3, 2, -1.5, 3, -2, 1.5];
+const CONTACT_TILTS = [-1.5, 1.5, -1, 2, -2];
+const PROJECT_TILT = 1;
+---
+
+<Base description={copy.tagline} lang={copy.lang} alternates detectLocale={locale === 'zh-tw'}>
+  <main class="spread" data-spread>
+    <header class="masthead">
+      <span>langya.io</span>
+      <nav class="switch" aria-label="Language">
+        {
+          LOCALES.map((other) => (
+            <a
+              href={COPY[other].path}
+              hreflang={COPY[other].hreflang}
+              lang={COPY[other].lang}
+              aria-current={other === locale ? 'page' : undefined}
+              data-locale={other}
+            >
+              {COPY[other].switchLabel}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+
+    <h1 class="sr-only">{SITE_NAME}</h1>
+
+    <div class="name" aria-hidden="true">
+      {
+        letters.map((letter, i) => (
+          <span class={`block block--glyph tone-${i % TONE_COUNT}`} style={`--tilt: ${LETTER_TILTS[i % LETTER_TILTS.length]}deg`} data-piece data-glyph>
+            <span class="face">{letter}</span>
+          </span>
+        ))
+      }
+    </div>
+
+    <p class="tagline">{copy.tagline}</p>
+
+    <ul class="contacts" aria-label={copy.contactsLabel}>
+      {
+        CONTACT_LINKS.map((link, i) => (
+          <li class="contents">
+            <a class="block block--link" href={link.href} draggable="false" style={`--tilt: ${CONTACT_TILTS[i % CONTACT_TILTS.length]}deg`} data-piece>
+              <span class="face">
+                <span class="label">{copy.contacts[link.id]}</span>
+                <span class="handle">{link.text}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="project block block--project" style={`--tilt: ${PROJECT_TILT}deg`} aria-label={copy.projectLabel} data-piece>
+      <span class="face">
+        <span class="label">{copy.project.name}</span>
+        <span class="desc">{copy.project.description}</span>
+      </span>
+    </section>
+
+    <p class="hint">{copy.hint}</p>
+  </main>
+</Base>
+
+<script>
+  import { startSpread } from '../scripts/spread';
+
+  // An explicit language choice wins over browser detection on later visits.
+  document.querySelectorAll<HTMLAnchorElement>('[data-locale]').forEach((link) => {
+    link.addEventListener('click', () => {
+      try {
+        localStorage.setItem('locale', link.dataset.locale ?? '');
+      } catch {}
+    });
+  });
+
+  const spread = document.querySelector<HTMLElement>('[data-spread]');
+  if (spread && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    void startSpread(spread);
+  }
+</script>

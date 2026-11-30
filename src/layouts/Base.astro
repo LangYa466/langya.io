@@ -1,28 +1,70 @@
 ---
 import '../styles/global.css';
-import { SITE_NAME } from '../consts';
+import { SITE_NAME, SITE_URL } from '../consts';
+import { COPY, LOCALES } from '../i18n';
 
 interface Props {
   title?: string;
   description: string;
+  lang: string;
+  /** Emit hreflang alternates; only for pages that exist in every locale. */
+  alternates?: boolean;
+  /** Redirect first-time visitors of `/` to the locale their browser prefers. */
+  detectLocale?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, lang, alternates = false, detectLocale = false } = Astro.props;
 const pageTitle = title ? `${title}｜${SITE_NAME}` : SITE_NAME;
 ---
 
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
+    {
+      alternates && (
+        <>
+          {LOCALES.map((locale) => (
+            <link rel="alternate" hreflang={COPY[locale].hreflang} href={new URL(COPY[locale].path, SITE_URL).href} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={SITE_URL + '/'} />
+        </>
+      )
+    }
+    {
+      detectLocale && (
+        <script is:inline>
+          (() => {
+            let saved = null;
+            try {
+              saved = localStorage.getItem('locale');
+            } catch {}
+            let locale = saved;
+            if (!locale) {
+              locale = 'en';
+              for (const tag of navigator.languages.map((l) => l.toLowerCase())) {
+                if (tag.startsWith('zh')) {
+                  locale = /^zh-(cn|sg|hans)/.test(tag) ? 'zh-cn' : 'zh-tw';
+                  break;
+                }
+                if (tag.startsWith('en')) break;
+              }
+            }
+            if (locale === 'en') location.replace('/en/');
+            else if (locale === 'zh-cn') location.replace('/zh-cn/');
+          })();
+        </script>
+      )
+    }
     <title>{pageTitle}</title>
   </head>
-  <body class="desk font-sans text-ink antialiased">
+  <body class="page antialiased">
     <slot />
   </body>
 </html>
