@@ -4,17 +4,22 @@ import { SITE_NAME, SITE_URL } from '../consts';
 import { COPY, LOCALES } from '../i18n';
 
 interface Props {
-  title?: string;
+  title: string;
   description: string;
   lang: string;
+  ogLocale?: string;
+  /** schema.org data for search engines. */
+  jsonLd?: Record<string, unknown>;
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
   /** Emit hreflang alternates; only for pages that exist in every locale. */
   alternates?: boolean;
   /** Redirect first-time visitors of `/` to the locale their browser prefers. */
   detectLocale?: boolean;
 }
 
-const { title, description, lang, alternates = false, detectLocale = false } = Astro.props;
-const pageTitle = title ? `${title}｜${SITE_NAME}` : SITE_NAME;
+const { title, description, lang, ogLocale, jsonLd, noindex = false, alternates = false, detectLocale = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 ---
 
 <!doctype html>
@@ -25,6 +30,15 @@ const pageTitle = title ? `${title}｜${SITE_NAME}` : SITE_NAME;
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#000000" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogLocale && <meta property="og:locale" content={ogLocale} />}
+    <meta name="twitter:card" content="summary" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     {
@@ -62,7 +76,7 @@ const pageTitle = title ? `${title}｜${SITE_NAME}` : SITE_NAME;
         </script>
       )
     }
-    <title>{pageTitle}</title>
+    <title>{title}</title>
   </head>
   <body class="page antialiased">
     <slot />

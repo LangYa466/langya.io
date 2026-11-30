@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CONTACT_LINKS, SITE_NAME } from '../consts';
+import { CONTACT_LINKS, SITE_NAME, SITE_TAG, SITE_URL } from '../consts';
 import { COPY, LOCALES, type Locale } from '../i18n';
 
 interface Props {
@@ -10,13 +10,32 @@ interface Props {
 const { locale } = Astro.props;
 const copy = COPY[locale];
 const letters = [...SITE_NAME];
+const title = `${SITE_NAME}${copy.titleSeparator}${SITE_TAG}`;
+const description = [...copy.tagline, SITE_TAG].join(copy.separator);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE_NAME,
+  url: new URL(copy.path, SITE_URL).href,
+  description,
+  email: CONTACT_LINKS.find((link) => link.id === 'email')?.href,
+  sameAs: CONTACT_LINKS.filter((link) => link.href.startsWith('https://')).map((link) => link.href),
+};
 const TONE_COUNT = 4;
 // Fixed, small tilts: raw and hand-placed, but every block stays readable.
 const LETTER_TILTS = [-3, 2, -1.5, 3, -2, 1.5];
 const CONTACT_TILTS = [-1.5, 1.5, -1, 2, -2];
 ---
 
-<Base description={copy.tagline.join(copy.separator)} lang={copy.lang} alternates detectLocale={locale === 'zh-tw'}>
+<Base
+  title={title}
+  description={description}
+  lang={copy.lang}
+  ogLocale={copy.ogLocale}
+  jsonLd={jsonLd}
+  alternates
+  detectLocale={locale === 'zh-tw'}
+>
   <main class="spread" data-spread>
     <header class="masthead">
       <span>langya.io</span>

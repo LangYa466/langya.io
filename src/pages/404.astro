@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import { SITE_NAME } from '../consts';
 import { COPY, LOCALES } from '../i18n';
 
 // A static 404 cannot know the visitor's language, so it speaks all three.
 ---
 
-<Base title="404" description={COPY['zh-tw'].notFound.title} lang={COPY['zh-tw'].lang}>
+<Base title={`404${COPY['zh-tw'].titleSeparator}${SITE_NAME}`} description={COPY['zh-tw'].notFound.title} lang={COPY['zh-tw'].lang} noindex>
   <main class="spread">
     <header class="masthead">
       <span>langya.io</span>

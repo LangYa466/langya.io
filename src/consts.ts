@@ -1,4 +1,5 @@
 export const SITE_NAME = 'LangYa';
+export const SITE_TAG = 'AS213876 NOC';
 export const SITE_URL = 'https://langya.io';
 
 export const CONTACT_LINKS = [
