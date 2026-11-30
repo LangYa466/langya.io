@@ -39,7 +39,6 @@ const canonical = new URL(Astro.url.pathname, SITE_URL).href;
     {ogLocale && <meta property="og:locale" content={ogLocale} />}
     <meta name="twitter:card" content="summary" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     {
       alternates && (
