@@ -14,10 +14,9 @@ const TONE_COUNT = 4;
 // Fixed, small tilts: raw and hand-placed, but every block stays readable.
 const LETTER_TILTS = [-3, 2, -1.5, 3, -2, 1.5];
 const CONTACT_TILTS = [-1.5, 1.5, -1, 2, -2];
-const PROJECT_TILT = 1;
 ---
 
-<Base description={copy.tagline} lang={copy.lang} alternates detectLocale={locale === 'zh-tw'}>
+<Base description={copy.tagline.join(copy.separator)} lang={copy.lang} alternates detectLocale={locale === 'zh-tw'}>
   <main class="spread" data-spread>
     <header class="masthead">
       <span>langya.io</span>
@@ -50,7 +49,16 @@ const PROJECT_TILT = 1;
       }
     </div>
 
-    <p class="tagline">{copy.tagline}</p>
+    <p class="tagline">
+      {
+        copy.tagline.map((line, i) => (
+          <>
+            {i > 0 && <span class="sr-only">{copy.separator}</span>}
+            <span class="line">{line}</span>
+          </>
+        ))
+      }
+    </p>
 
     <ul class="contacts" aria-label={copy.contactsLabel}>
       {
@@ -66,13 +74,6 @@ const PROJECT_TILT = 1;
         ))
       }
     </ul>
-
-    <section class="project block block--project" style={`--tilt: ${PROJECT_TILT}deg`} aria-label={copy.projectLabel} data-piece>
-      <span class="face">
-        <span class="label">{copy.project.name}</span>
-        <span class="desc">{copy.project.description}</span>
-      </span>
-    </section>
 
     <p class="hint">{copy.hint}</p>
   </main>
